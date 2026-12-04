@@ -1,0 +1,33 @@
+#!/bin/bash
+
+# Usage: lumen-ramp <backlight> <brightness file> <from> <to> [steps]
+#
+# Steps the backlight from one raw value to another, 50 ms a step, so an
+# automatic change is not noticed as a jump. 20 steps (the default) take about
+# a second; 1 step is a single write. Stops early when something else
+# changes the backlight mid-ramp, such as a brightness key, so that change wins.
+# Prints the last value it wrote.
+
+set -uo pipefail
+
+STEP_SECONDS=0.05
+
+device=${1:-}
+brightness=${2:-}
+from=${3:-}
+to=${4:-}
+STEPS=${5:-20}
+[[ -n $device && -n $brightness && $from =~ ^[0-9]+$ && $to =~ ^[0-9]+$ && $STEPS =~ ^[1-9][0-9]*$ ]] || { echo "usage: lumen-ramp <backlight> <brightness file> <from> <to> [steps]" >&2; exit 1; }
+
+written=$from
+for (( step = 1; step <= STEPS; step++ )); do
+  read -r current <"$brightness" && [[ $current == "$written" ]] || break
+  next=$(( from + (to - from) * step / STEPS ))
+  brightnessctl -q -d "$device" set "$next" || exit 1
+  written=$next
+  if (( step < STEPS )); then
+    sleep "$STEP_SECONDS"
+  fi
+done
+
+echo "$written"
