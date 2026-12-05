@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Usage: lumen-ramp <backlight> <brightness file> <from> <to> [steps]
+# Usage: lumos-ramp <backlight> <brightness file> <from> <to> [steps]
 #
 # Steps the backlight from one raw value to another, 50 ms a step, so an
 # automatic change is not noticed as a jump. 20 steps (the default) take about
@@ -17,7 +17,7 @@ brightness=${2:-}
 from=${3:-}
 to=${4:-}
 STEPS=${5:-20}
-[[ -n $device && -n $brightness && $from =~ ^[0-9]+$ && $to =~ ^[0-9]+$ && $STEPS =~ ^[1-9][0-9]*$ ]] || { echo "usage: lumen-ramp <backlight> <brightness file> <from> <to> [steps]" >&2; exit 1; }
+[[ -n $device && -n $brightness && $from =~ ^[0-9]+$ && $to =~ ^[0-9]+$ && $STEPS =~ ^[1-9][0-9]*$ ]] || { echo "usage: lumos-ramp <backlight> <brightness file> <from> <to> [steps]" >&2; exit 1; }
 
 written=$from
 for (( step = 1; step <= STEPS; step++ )); do

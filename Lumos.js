@@ -10,7 +10,7 @@ var CLOCK_SUNSET_HOUR = 21
 // Roughly a bright office or a room by a window; any brighter is full brightness
 var FULL_BRIGHTNESS_LUX = 1000
 
-// omarchy-brightness-display never goes below 1%, so neither does Lumen
+// omarchy-brightness-display never goes below 1%, so neither does Lumos
 var LOWEST_FRACTION = 0.01
 
 // Smallest change worth a ramp, in perceived lightness (roughly the cube root
@@ -158,7 +158,7 @@ function recentReadings(recent, reading) {
 
 // The sensor counts whole lux, and in a dark room it flickers between 0, 1 and
 // 2, where the curve is steepest. Light counts as changed when it moves this
-// far from the level Lumen last acted on, or when every reading for a while
+// far from the level Lumos last acted on, or when every reading for a while
 // has sat on the same side of it, which flicker never does but a slow dusk
 // or a dimmer turned down step by step does.
 var LUX_DEAD_BAND = 2

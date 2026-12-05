@@ -7,9 +7,9 @@
 - **Floor**: the brightness in the dark, from `minBrightness` by day to `nightMinBrightness` at full night by daylight
 - **Night factor**: the setting that scales the curve above the floor at full night
 - **Night scale**: the multiplier in effect now, between the night factor and 1 by daylight
-- **Offsets**: the person's learned preference, one for the day and one for the night, added to the curve above the floor. Set whenever the backlight changes by something other than Lumen while the panel is on. A change lands mostly on the offset for the period it is made in
+- **Offsets**: the person's learned preference, one for the day and one for the night, added to the curve above the floor. Set whenever the backlight changes by something other than Lumos while the panel is on. A change lands mostly on the offset for the period it is made in
 - **Offset**: the day and night offsets blended by daylight
 - **Target**: `floor + ((1 − floor) × curve + offset) × night scale`, clamped to 1%–100%
 - **Ramp**: the one-second step from the current backlight to the target, when a change in light is visible
-- **Settled lux**: the light level Lumen last acted on. Fades and settings changes move the backlight at this level in single steps, so sensor noise changes nothing
+- **Settled lux**: the light level Lumos last acted on. Fades and settings changes move the backlight at this level in single steps, so sensor noise changes nothing
 - **Light change**: lux at least 2 lux from the settled lux, or ten readings in a row on the same side of it (drift). Only a light change that is also worth a ramp moves the settled lux

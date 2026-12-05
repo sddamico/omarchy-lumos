@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Usage: lumen-sensor <illuminance file> <panel dpms file> <backlight brightness file>
+# Usage: lumos-sensor <illuminance file> <panel dpms file> <backlight brightness file>
 #
 # Prints "<raw illuminance> <raw backlight>" once a second, or "off" while the
 # panel is off. Runs apart from the shell because each sensor read waits about
@@ -11,7 +11,7 @@ set -uo pipefail
 illuminance=${1:-}
 panel=${2:-}
 brightness=${3:-}
-[[ -n $illuminance && -n $panel && -n $brightness ]] || { echo "usage: lumen-sensor <illuminance file> <panel dpms file> <backlight brightness file>" >&2; exit 1; }
+[[ -n $illuminance && -n $panel && -n $brightness ]] || { echo "usage: lumos-sensor <illuminance file> <panel dpms file> <backlight brightness file>" >&2; exit 1; }
 
 failing=false
 
@@ -28,7 +28,7 @@ while true; do
       echo "$value $current"
       failing=false
     elif [[ $failing == false ]]; then
-      echo "lumen-sensor: cannot read $illuminance or $brightness" >&2
+      echo "lumos-sensor: cannot read $illuminance or $brightness" >&2
       failing=true
     fi
   fi

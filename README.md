@@ -1,14 +1,14 @@
-# Lumen
+# Lumos
 
 An [Omarchy](https://omarchy.org) shell plugin that sets the laptop backlight from the ambient light sensor. It dims further after sunset, at the location you have set for Omarchy's weather, and learns from the brightness keys.
 
 ## Install
 
 ```bash
-omarchy plugin add https://github.com/sddamico/omarchy-lumen --enable
+omarchy plugin add https://github.com/sddamico/omarchy-lumos --enable
 ```
 
-Lumen needs an ambient light sensor exposed through the kernel's IIO subsystem (`in_illuminance_raw`), such as the one in the Framework Laptop 13. Without one it stays idle.
+Lumos needs an ambient light sensor exposed through the kernel's IIO subsystem (`in_illuminance_raw`), such as the one in the Framework Laptop 13. Without one it stays idle.
 
 Night follows the sun at the same location as the weather panel, which needs coordinates:
 
@@ -18,12 +18,12 @@ omarchy weather location --set "New York" 40.7128,-74.0060
 
 Without coordinates (a location with only a name, or left on IP auto-detect) night follows the clock instead: the evening fade starts at 21:00 and the morning fade ends at 07:00.
 
-It uses `brightnessctl`, `jq` and `omarchy-hw-display`, all of which ship with Omarchy. It makes no network requests. It keeps your learned offsets in `~/.local/state/lumen.json`.
+It uses `brightnessctl`, `jq` and `omarchy-hw-display`, all of which ship with Omarchy. It makes no network requests. It keeps your learned offsets in `~/.local/state/lumos.json`.
 
 ## Remove
 
 ```bash
-omarchy plugin remove sddamico.lumen
+omarchy plugin remove sddamico.lumos
 ```
 
 The backlight stays where it was.
@@ -43,7 +43,7 @@ Optional keys on the plugin's entry in `~/.config/omarchy/shell.json`. Changes a
 
 ```json
 "plugins": [
-  { "id": "sddamico.lumen", "nightFactor": 0.6, "minBrightness": 3 }
+  { "id": "sddamico.lumos", "nightFactor": 0.6, "minBrightness": 3 }
 ]
 ```
 
@@ -57,13 +57,13 @@ Optional keys on the plugin's entry in `~/.config/omarchy/shell.json`. Changes a
 ## Status
 
 ```bash
-omarchy-shell lumen status   # devices, whether the screen is on, smoothed lux, daylight, offsets, target and settings
-omarchy-shell lumen reset    # forget the learned offsets
+omarchy-shell lumos status   # devices, whether the screen is on, smoothed lux, daylight, offsets, target and settings
+omarchy-shell lumos reset    # forget the learned offsets
 ```
 
 ## Development
 
-The curve, night scaling and settings parsing are plain JavaScript in `Lumen.js`:
+The curve, night scaling and settings parsing are plain JavaScript in `Lumos.js`:
 
 ```bash
 node --test test/

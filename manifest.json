@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "id": "sddamico.lumen",
-  "name": "Lumen",
+  "id": "sddamico.lumos",
+  "name": "Lumos",
   "version": "1.0.0",
   "author": "sddamico",
   "license": "MIT",
   "description": "Adjusts the laptop backlight to the ambient light sensor, dimmer after sunset, and learns from the brightness keys.",
-  "repository": "https://github.com/sddamico/omarchy-lumen",
+  "repository": "https://github.com/sddamico/omarchy-lumos",
   "kinds": [
     "service"
   ],

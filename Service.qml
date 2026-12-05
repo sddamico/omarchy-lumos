@@ -2,9 +2,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import "Lumen.js" as Lumen
+import "Lumos.js" as Lumos
 
-// A backlight value Lumen did not write means the person changed it, and the
+// A backlight value Lumos did not write means the person changed it, and the
 // difference from the curve becomes their offset for the day or the night.
 Item {
   id: root
@@ -13,15 +13,15 @@ Item {
   property var shell: null
   property var manifest: null
 
-  readonly property string pluginId: "sddamico.lumen"
+  readonly property string pluginId: "sddamico.lumos"
   readonly property string home: Quickshell.env("HOME")
   readonly property int rampSteps: 20
 
-  property var settings: Lumen.settingsFrom("", pluginId)
+  property var settings: Lumos.settingsFrom("", pluginId)
   property var location: null
   property bool warnedNoLocation: false
   property var devices: null
-  property var offsets: Lumen.NO_OFFSETS
+  property var offsets: Lumos.NO_OFFSETS
   property bool stateLoaded: false
   property bool screenOn: true
   property real lastLineAt: 0
@@ -39,12 +39,12 @@ Item {
 
   function warnNoLocation() {
     if (warnedNoLocation) return
-    console.warn("lumen: no coordinates, so night follows the clock (21:00 to 07:00); for the sun, set them with: omarchy weather location --set <name> <lat,lon>")
+    console.warn("lumos: no coordinates, so night follows the clock (21:00 to 07:00); for the sun, set them with: omarchy weather location --set <name> <lat,lon>")
     warnedNoLocation = true
   }
 
   function daylight() {
-    return Lumen.daylightNow(new Date(), location, settings)
+    return Lumos.daylightNow(new Date(), location, settings)
   }
 
   function saveOffsets() {
@@ -71,20 +71,20 @@ Item {
     var reading = Number(fields[0])
     var current = Number(fields[1])
     var readingLux = (reading + devices.offset) * devices.scale
-    recent = Lumen.recentReadings(recent, readingLux)
-    lux = Lumen.smoothLux(lux, recent)
-    if (settledLux !== null) drift = Lumen.nextDrift(drift, settledLux, readingLux)
+    recent = Lumos.recentReadings(recent, readingLux)
+    lux = Lumos.smoothLux(lux, recent)
+    if (settledLux !== null) drift = Lumos.nextDrift(drift, settledLux, readingLux)
     if (ramping) return
 
     var daylightNow = daylight()
 
     // Raw backlight steps are fine enough that only a person's change moves it
-    // more than a rounding error away from what Lumen wrote. They judged the
+    // more than a rounding error away from what Lumos wrote. They judged the
     // light as it is now, so smoothing catches up at once rather than pulling
     // their choice back as it settles.
     if (lastApplied !== null && Math.abs(current - lastApplied) > devices.max * 0.005) {
-      settle(Lumen.medianOf(recent))
-      offsets = Lumen.learnOffsets(offsets, current / devices.max, lux, daylightNow, settings)
+      settle(Lumos.medianOf(recent))
+      offsets = Lumos.learnOffsets(offsets, current / devices.max, lux, daylightNow, settings)
       saveOffsets()
     }
     lastApplied = current
@@ -94,17 +94,17 @@ Item {
     // one ramp lands where the light settled. Everything else (the night fade,
     // a settings change) moves the backlight continuously at the light level
     // last acted on, one imperceptible step a second.
-    var target = Math.round(Lumen.targetFraction(lux, offsets, daylightNow, settings) * devices.max)
+    var target = Math.round(Lumos.targetFraction(lux, offsets, daylightNow, settings) * devices.max)
     if (settledLux === null
-        || (Lumen.lightChanged(settledLux, lux, drift) && Lumen.worthRamping(current / devices.max, target / devices.max)))
-      settle(Lumen.medianOf(recent))
-    target = Math.round(Lumen.targetFraction(settledLux, offsets, daylightNow, settings) * devices.max)
+        || (Lumos.lightChanged(settledLux, lux, drift) && Lumos.worthRamping(current / devices.max, target / devices.max)))
+      settle(Lumos.medianOf(recent))
+    target = Math.round(Lumos.targetFraction(settledLux, offsets, daylightNow, settings) * devices.max)
     if (target === current) return
 
     // Only the smallest moves, such as a fade's, go in one write
     var steps = Math.abs(target - current) > devices.max * 0.005 ? rampSteps : 1
     ramping = true
-    rampProcess.command = [pluginFile("bin/lumen-ramp"), devices.backlight, devices.brightness, String(current), String(target), String(steps)]
+    rampProcess.command = [pluginFile("bin/lumos-ramp"), devices.backlight, devices.brightness, String(current), String(target), String(steps)]
     rampProcess.running = true
   }
 
@@ -136,10 +136,10 @@ Item {
     watchChanges: true
     onFileChanged: reload()
     onLoaded: {
-      var parsed = Lumen.settingsFrom(text(), root.pluginId)
+      var parsed = Lumos.settingsFrom(text(), root.pluginId)
       if (parsed) root.settings = parsed
     }
-    onLoadFailed: root.settings = Lumen.settingsFrom("", root.pluginId)
+    onLoadFailed: root.settings = Lumos.settingsFrom("", root.pluginId)
   }
 
   FileView {
@@ -149,7 +149,7 @@ Item {
     printErrors: false
     onFileChanged: reload()
     onLoaded: {
-      root.location = Lumen.locationFrom(text())
+      root.location = Lumos.locationFrom(text())
       if (!root.location) root.warnNoLocation()
     }
     onLoadFailed: {
@@ -169,11 +169,11 @@ Item {
 
   FileView {
     id: stateFile
-    path: root.home + "/.local/state/lumen.json"
+    path: root.home + "/.local/state/lumos.json"
     printErrors: false
     atomicWrites: true
     onLoaded: {
-      root.offsets = Lumen.offsetsFrom(text())
+      root.offsets = Lumos.offsetsFrom(text())
       root.stateLoaded = true
     }
     onLoadFailed: root.stateLoaded = true
@@ -181,9 +181,9 @@ Item {
 
   Process {
     running: true
-    command: [root.pluginFile("bin/lumen-devices")]
+    command: [root.pluginFile("bin/lumos-devices")]
     stdout: StdioCollector {
-      onStreamFinished: root.devices = Lumen.parseDevices(text)
+      onStreamFinished: root.devices = Lumos.parseDevices(text)
     }
     stderr: StdioCollector {
       onStreamFinished: if (text.trim()) console.warn(text.trim())
@@ -192,7 +192,7 @@ Item {
 
   Process {
     id: sensorProcess
-    command: root.devices ? [root.pluginFile("bin/lumen-sensor"), root.devices.illuminance, root.devices.panel, root.devices.brightness] : []
+    command: root.devices ? [root.pluginFile("bin/lumos-sensor"), root.devices.illuminance, root.devices.panel, root.devices.brightness] : []
     stdout: SplitParser {
       onRead: line => root.evaluate(line.trim())
     }
@@ -228,7 +228,7 @@ Item {
   }
 
   ShellIpc {
-    target: "lumen"
+    target: "lumos"
 
     function status(): string {
       var daylight = root.daylight()
@@ -239,13 +239,13 @@ Item {
         daylight: daylight,
         offsets: root.offsets,
         settledLux: root.settledLux,
-        target: root.settledLux === null ? null : Lumen.targetFraction(root.settledLux, root.offsets, daylight, root.settings),
+        target: root.settledLux === null ? null : Lumos.targetFraction(root.settledLux, root.offsets, daylight, root.settings),
         settings: root.settings
       })
     }
 
     function reset(): string {
-      root.offsets = Lumen.NO_OFFSETS
+      root.offsets = Lumos.NO_OFFSETS
       root.saveOffsets()
       return "offsets reset"
     }

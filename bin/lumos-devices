@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Usage: lumen-devices
+# Usage: lumos-devices
 #
 # Prints the ambient light sensor and the panel backlight as JSON, or exits 1
 # when the machine has no light sensor or no backlight.
@@ -14,12 +14,12 @@ for device in /sys/bus/iio/devices/iio:device*; do
     break
   fi
 done
-[[ -n $sensor ]] || { echo "lumen-devices: no ambient light sensor" >&2; exit 1; }
+[[ -n $sensor ]] || { echo "lumos-devices: no ambient light sensor" >&2; exit 1; }
 
-backlight=$(omarchy-hw-display) || { echo "lumen-devices: no backlight" >&2; exit 1; }
+backlight=$(omarchy-hw-display) || { echo "lumos-devices: no backlight" >&2; exit 1; }
 
 panel="/sys/class/backlight/$backlight/device/dpms"
-[[ -r $panel ]] || { echo "lumen-devices: no DPMS state for $backlight" >&2; exit 1; }
+[[ -r $panel ]] || { echo "lumos-devices: no DPMS state for $backlight" >&2; exit 1; }
 
 read_or() {
   local value
